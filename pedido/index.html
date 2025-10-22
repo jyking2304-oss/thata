@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 Caça ao Tesouro do Amor 💖</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #fce4ec, #f8bbd0, #f48fb1);
+        background-size: 400% 400%;
+        animation: gradiente 15s ease infinite;
+        text-align: center;
+        overflow: hidden;
+        padding: 20px;
+        position: relative;
+        margin: 0;
+    }
+
+    @keyframes gradiente {
+        0% {background-position: 0% 50%;}
+        50% {background-position: 100% 50%;}
+        100% {background-position: 0% 50%;}
+    }
+
+    h1 {
+        color: #e91e63;
+        text-shadow: 1px 1px 3px white;
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+
+    .heart {
+        position: absolute;
+        font-size: 35px;
+        cursor: pointer;
+        transition: transform 0.3s, opacity 0.3s;
+        user-select: none;
+    }
+
+    .heart.correct {
+        transform: scale(1.3);
+        opacity: 0.6;
+    }
+
+    #clues {
+        margin-top: 20px;
+        font-size: 18px;
+        color: #880e4f;
+        min-height: 50px;
+        line-height: 1.3;
+    }
+
+    #finalQuestion {
+        font-size: 22px;
+        font-weight: bold;
+        color: #e91e63;
+        margin-top: 30px;
+        display: none;
+    }
+
+    #finalButtons {
+        display: none;
+        margin-top: 20px;
+        position: relative;
+        height: 120px;
+    }
+
+    #finalButtons button {
+        position: absolute;
+        background-color: #ff4081;
+        color: white;
+        border: none;
+        padding: 15px 25px;
+        border-radius: 10px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: background 0.3s, transform 0.2s;
+    }
+
+    #finalButtons button:hover {
+        background-color: #f50057;
+        transform: scale(1.15);
+        box-shadow: 0 0 15px rgba(255,255,255,0.7);
+    }
+
+    /* Confete de corações */
+    .confete {
+        position: fixed;
+        font-size: 18px;
+        pointer-events: none;
+        animation: confeteAnim 2s ease-out forwards;
+    }
+
+    @keyframes confeteAnim {
+        0% {opacity: 1; transform: translate(0,0) rotate(0deg);}
+        100% {opacity: 0; transform: translate(var(--x), var(--y)) rotate(720deg);}
+    }
+
+    /* Corações flutuantes de fundo */
+    .floatingHeart {
+        position: fixed;
+        bottom: -10px;
+        font-size: 20px;
+        color: rgba(255,105,180,0.4);
+        animation: floatUp linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes floatUp {
+        0% {transform: translateY(0) scale(1);}
+        100% {transform: translateY(-110vh) scale(1.5);}
+    }
+
+    @media (max-width: 600px) {
+        .heart { font-size: 28px; }
+        #clues { font-size: 16px; min-height: 40px; }
+        h1 { font-size: 20px; }
+        #finalButtons button { padding: 12px 20px; font-size: 16px; }
+        #finalQuestion { font-size: 20px; }
+    }
+</style>
+</head>
+<body>
+
+<h1>💖 Caça ao Tesouro do Amor 💖</h1>
+<div id="clues">Clique no coração correto para descobrir a surpresa!</div>
+
+<div id="finalQuestion">Quer namorar comigo?</div>
+
+<div id="finalButtons">
+    <button id="btnSim" onclick="redirect()">Sim</button>
+    <button id="btnClaro" onclick="redirect()">Claro</button>
+</div>
+
+<audio id="music" autoplay loop>
+    <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const heartsData = [
+    { top: '20%', left: '10%', clue: 'Você é meu primeiro pensamento do dia 💕' },
+    { top: '40%', left: '70%', clue: 'Com você, todos os lugares ficam mágicos ✨' },
+    { top: '60%', left: '30%', clue: 'Seu sorriso é meu lugar favorito 😍' },
+    { top: '35%', left: '50%', clue: 'Cada momento contigo é único 💖' },
+    { top: '15%', left: '80%', clue: 'Você faz meu coração bater mais rápido 💓' }
+];
+
+let currentHeart = 0;
+
+/* ---------- Corações flutuantes de fundo ---------- */
+function createFloatingHearts() {
+    const heart = document.createElement('div');
+    heart.classList.add('floatingHeart');
+    heart.textContent = '💖';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDuration = 5 + Math.random() * 5 + 's';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 10000);
+}
+setInterval(createFloatingHearts, 500);
+
+/* ---------- Criar corações do caça ao tesouro ---------- */
+heartsData.forEach((heart, index) => {
+    const div = document.createElement('div');
+    div.classList.add('heart');
+    div.style.top = heart.top;
+    div.style.left = heart.left;
+    div.textContent = '❤️';
+    div.dataset.index = index;
+    div.onclick = () => checkHeart(index, div);
+    document.body.appendChild(div);
+});
+
+/* ---------- Verificar clique no coração ---------- */
+function checkHeart(index, element) {
+    if(index === currentHeart) {
+        element.classList.add('correct');
+        document.getElementById('clues').textContent = heartsData[currentHeart].clue;
+        currentHeart++;
+
+        if(currentHeart === heartsData.length) {
+            setTimeout(showFinalQuestion, 800);
+            criarConfete();
+        }
+    } else {
+        element.style.transform = `translate(${Math.random()*50-25}px, ${Math.random()*50-25}px)`;
+        document.getElementById('clues').textContent = 'Ops! Esse não é o próximo coração 😘';
+    }
+}
+
+/* ---------- Mostrar pergunta final e botões ---------- */
+function showFinalQuestion() {
+    const question = document.getElementById('finalQuestion');
+    const buttonsDiv = document.getElementById('finalButtons');
+    question.style.display = 'block';
+    buttonsDiv.style.display = 'block';
+
+    // Colocar os botões em posições aleatórias e animá-los pulando
+    const buttons = buttonsDiv.querySelectorAll('button');
+    buttons.forEach(btn => {
+        moveButtonRandom(btn);
+        setInterval(() => moveButtonRandom(btn), 1500);
+    });
+}
+
+function moveButtonRandom(button) {
+    const maxX = window.innerWidth - button.offsetWidth - 20;
+    const maxY = window.innerHeight - button.offsetHeight - 20;
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+    button.style.left = randomX + 'px';
+    button.style.top = randomY + 'px';
+}
+
+/* ---------- Confete de corações ---------- */
+function criarConfete(){
+    const cores = ["❤️","💖","💗","💘"];
+    for(let j=0;j<50;j++){
+        const conf = document.createElement("div");
+        conf.classList.add("confete");
+        conf.textContent = cores[Math.floor(Math.random()*cores.length)];
+        conf.style.left = Math.random()*100 + "vw";
+        conf.style.top = "50vh";
+        conf.style.setProperty("--x", (Math.random()*200-100)+"px");
+        conf.style.setProperty("--y", (-Math.random()*200-100)+"px");
+        conf.style.fontSize = (12+Math.random()*24)+"px";
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),2000);
+    }
+}
+
+/* ---------- Redirecionamento ---------- */
+function redirect() {
+    window.location.href = "pagina_namoro.html"; // Substitua pelo link da sua página
+}
+</script>
+
+</body>
+</html>

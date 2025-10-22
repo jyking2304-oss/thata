@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nosso Pedido de Namoro</title>
+<style>
+:root {
+    --cor-principal: #e91e63;
+    --cor-secundaria: #f8bbd0;
+    --tempo-gradiente: 12s;
+    --tamanho-foto: 100px;
+    --tamanho-foto-mobile: 80px;
+    --tempo-coracao: 5s;
+}
+
+/* Reset básico */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Arial', sans-serif;
+    text-align: center;
+    padding: 20px;
+    overflow-x: hidden;
+    color: #333;
+    background: linear-gradient(-45deg, #fce4ec, #f8bbd0, #f48fb1, #fce4ec);
+    background-size: 400% 400%;
+    animation: gradiente var(--tempo-gradiente) ease infinite;
+}
+
+/* Gradiente animado */
+@keyframes gradiente {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Fundo com fotos */
+.fotos-fundo {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.foto {
+    position: absolute;
+    width: var(--tamanho-foto);
+    height: calc(var(--tamanho-foto) * 1.2);
+    background-color: white;
+    padding: 6px;
+    box-shadow: 2px 4px 10px rgba(0,0,0,0.25);
+    border-radius: 8px;
+    transform: rotate(var(--rotacao));
+    animation: flutuar 12s ease-in-out infinite alternate, aparecer 2s ease forwards;
+    opacity: 0;
+}
+
+.foto img {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+@keyframes flutuar {
+    0% { transform: translate3d(0,0,0) rotate(var(--rotacao)); }
+    50% { transform: translate3d(5px,-10px,0) rotate(calc(var(--rotacao) + 2deg)); }
+    100% { transform: translate3d(-5px,-15px,0) rotate(calc(var(--rotacao) - 2deg)); }
+}
+
+@keyframes aparecer {
+    0% { opacity: 0; transform: scale(0.8) rotate(var(--rotacao)); }
+    100% { opacity: 1; transform: scale(1) rotate(var(--rotacao)); }
+}
+
+/* Corações flutuantes */
+.heart {
+    position: fixed;
+    bottom: -10px;
+    font-size: 18px;
+    color: rgba(255,105,180,0.9);
+    animation: subir var(--tempo-coracao) linear forwards;
+    pointer-events: none;
+    z-index: 0;
+    transform: scale(1);
+}
+
+@keyframes subir {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    50% { transform: translateY(-50vh) scale(1.2); }
+    100% { transform: translateY(-110vh) scale(1.5); opacity: 0; }
+}
+
+/* Texto principal */
+h1 {
+    color: var(--cor-principal);
+    text-shadow: 1px 1px 2px white;
+    animation: aparecerTexto 1.5s ease forwards;
+    opacity: 0;
+    margin-bottom: 20px;
+}
+
+@keyframes aparecerTexto {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Ajuste para main ocupar toda a tela e texto esticado */
+main {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+}
+
+main p {
+    font-size: 18px;
+    background-color: rgba(255,255,255,0.85);
+    border-radius: 12px;
+    display: block;
+    padding: 25px 30px;
+    margin: 20px auto;
+    animation: aparecerTexto 2s ease forwards;
+    opacity: 0;
+    max-width: 900px;
+    line-height: 1.8;
+    text-align: justify;
+}
+
+/* Player de música */
+#music {
+    background-color: rgba(255, 255, 255, 0.6);
+    border-radius: 15px;
+    padding: 10px;
+    margin: 10px auto;
+    box-shadow: 0 0 10px rgba(233, 30, 99, 0.3);
+    max-width: 90%;
+}
+
+iframe {
+    width: 100%;
+    height: 120px;
+    border-radius: 10px;
+}
+
+/* Mensagem digitada */
+#mensagem {
+    font-size: 18px;
+    color: #880e4f;
+    font-weight: bold;
+    margin-top: 15px;
+    min-height: 30px;
+    display: block;
+}
+
+/* Botão reinício */
+#rever {
+    position: fixed;
+    bottom: 15px;
+    right: 15px;
+    background: var(--cor-principal);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0,0,0,0.25);
+    transition: background 0.3s, transform 0.3s;
+    font-size: 14px;
+}
+#rever:hover { 
+    background: #ad1457;
+    transform: scale(1.05);
+}
+
+/* Confete de corações */
+.confete {
+    position: fixed;
+    font-size: 18px;
+    pointer-events: none;
+    animation: confeteAnim 2.5s ease-out forwards;
+}
+
+@keyframes confeteAnim {
+    0% { opacity: 1; transform: translate(0,0) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(720deg); }
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+    .foto {
+        width: var(--tamanho-foto-mobile);
+        height: calc(var(--tamanho-foto-mobile) * 1.2);
+    }
+    p, #mensagem { font-size: 16px; }
+    h1 { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<section class="fotos-fundo">
+    <!-- Fotos originais -->
+    <div class="foto" style="top:5%; left:10%; --rotacao:-10deg; animation-delay:0.5s;">
+        <img src="https://i.imgur.com/CbiVj7i.jpeg" alt="Foto 1">
+    </div>
+    <div class="foto" style="top:20%; left:70%; --rotacao:8deg; animation-delay:1s;">
+        <img src="https://i.imgur.com/kfKc0QM.jpeg" alt="Foto 2">
+    </div>
+    <div class="foto" style="top:60%; left:15%; --rotacao:5deg; animation-delay:1.5s;">
+        <img src="https://i.imgur.com/nehqgCm.jpeg" alt="Foto 3">
+    </div>
+    <div class="foto" style="top:65%; left:75%; --rotacao:-5deg; animation-delay:2s;">
+        <img src="https://i.imgur.com/Ww6BxUA.jpeg" alt="Foto 4">
+    </div>
+    <div class="foto" style="top:40%; left:45%; --rotacao:2deg; animation-delay:2.5s;">
+        <img src="https://i.imgur.com/eL56lVT.jpeg" alt="Foto 5">
+    </div>
+
+    <!-- 5 fotos novas adicionadas -->
+    <div class="foto" style="top:10%; left:40%; --rotacao:12deg; animation-delay:0.7s;">
+        <img src="https://i.imgur.com/1hFqqLO.jpeg" alt="Foto 6">
+    </div>
+    <div class="foto" style="top:35%; left:20%; --rotacao:-8deg; animation-delay:1.2s;">
+        <img src="https://i.imgur.com/iFfX3YN.jpeg" alt="Foto 7">
+    </div>
+    <div class="foto" style="top:55%; left:60%; --rotacao:6deg; animation-delay:1.7s;">
+        <img src="https://i.imgur.com/XTbbcp4.jpeg" alt="Foto 8">
+    </div>
+    <div class="foto" style="top:75%; left:30%; --rotacao:-3deg; animation-delay:2.2s;">
+        <img src="https://i.imgur.com/hXJiYdF.jpeg" alt="Foto 9">
+    </div>
+    <div class="foto" style="top:25%; left:80%; --rotacao:4deg; animation-delay:2.7s;">
+        <img src="https://i.imgur.com/Ujqvwbd.jpeg" alt="Foto 10">
+    </div>
+</section>
+
+<main>
+    <h1>Thata ❤️</h1>
+    <p>Eu nem sei por onde começar… só sei que tenho que te agradecer por ser exatamente quem você é. Você é tão carinhosa, amorosa, divertida e cheia de vida que, sinceramente, cada dia que passo com você parece especial. Você consegue transformar momentos simples em lembranças incríveis e faz meu coração se sentir em casa.
+
+Eu quero que você saiba que você é a pessoa que eu realmente quero pra minha vida. Não só pra estar perto nos momentos bons, mas também pra segurar minha mão nos dias difíceis, rir comigo das besteiras, me abraçar sem motivo, e fazer cada instante juntos valer a pena.
+
+Quero curtir cada detalhe da vida com você: os passeios, as risadas bobas, os abraços apertados, os filmes, as aventuras e até aquelas coisas que parecem pequenas, mas que ficam gigantes quando estou com você. Quero dividir sonhos, apoiar você em tudo, te ver crescer e ser feliz do jeitinho que você merece.
+
+Você me inspira a ser melhor, a rir mais, a aproveitar cada segundo e a acreditar que amor de verdade existe. Obrigado por ser tão incrível, por me fazer sentir que eu posso ser eu mesmo e ainda assim ser amado. Obrigado por cada gesto, cada palavra doce, cada sorriso e cada abraço.
+
+Eu amo tudo em você e quero continuar descobrindo a vida ao seu lado, aprendendo, rindo, errando e acertando juntos. Você é o meu presente todos os dias, e eu não trocaria isso por nada nesse mundo. 💖✨</p>
+
+    <p id="mensagem"></p>
+</main>
+
+<button id="rever" aria-label="Rever o Momento">💞 Rever o Momento</button>
+
+<script>
+// Corações flutuantes
+function criarCoracao(){
+    if(document.querySelectorAll('.heart').length > 20) return;
+    const heart=document.createElement("div");
+    heart.classList.add("heart");
+    heart.textContent="❤️";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.animationDuration=(3+Math.random()*4)+"s";
+    heart.style.fontSize=(12+Math.random()*12)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),8000);
+}
+setInterval(criarCoracao,350);
+
+// Mensagem digitada
+const mensagem = "Você é o melhor presente que a vida poderia me dar 💖";
+let i = 0;
+function digitar() {
+    if (i < mensagem.length) {
+        document.getElementById("mensagem").textContent += mensagem.charAt(i);
+        i++;
+        setTimeout(digitar, 80);
+    } else {
+        criarConfete();
+    }
+}
+window.onload = digitar;
+
+// Botão reinício
+document.getElementById("rever").onclick = () => location.reload();
+
+// Confete de corações
+function criarConfete(){
+    const cores = ["❤️","💖","💗","💘"];
+    for(let j=0;j<50;j++){
+        const conf = document.createElement("div");
+        conf.classList.add("confete");
+        conf.textContent = cores[Math.floor(Math.random()*cores.length)];
+        conf.style.left = Math.random()*100 + "vw";
+        conf.style.top = "50vh";
+        conf.style.setProperty("--x", (Math.random()*200-100)+"px");
+        conf.style.setProperty("--y", (-Math.random()*200-100)+"px");
+        conf.style.fontSize = (12+Math.random()*24)+"px";
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),2500);
+    }
+}
+</script>
+</body>
+</html>
